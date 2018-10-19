@@ -3,6 +3,7 @@
 * All drivers related to hardware of **MDISTestSystem 2** shall be reworked and shall have a test for the main functionality
 * mdiswiz supports at least all boards of **MDISTestSystem 2**
 * [Configuration Management Plan for MDIS (tbd.)](https://github.com/MEN-Mikro-Elektronik/13MD05-90/wiki/Configuration-Management-Plan-for-MDIS)
+* BL51E shall be supported
 
 # Obligations since release 13MD05-90_01_21
  
@@ -13,6 +14,7 @@
 * Testreport shall be developed with contents: test environment description, testcases with results, instruction on how to perform the tests
 * mdiswiz executable for Linux and Windows
 * mdiswiz supports at least all boards of **MDISTestSystem 1**
+* mdiswiz shall support F26L
 
 # General Obligations
 
