@@ -1,9 +1,9 @@
-# Additional obligations since release 13MD05-90_02_00
+# Obligations since release 13MD05-90_02_00
  
 * All drivers related to hardware of **MDISTestSystem 2** shall be reworked and shall have a test for the main functionality
 * mdiswiz supports at least all boards of **MDISTestSystem 2**
 
-# Additional obligations since release 13MD05-90_01_21
+# Obligations since release 13MD05-90_01_21
  
 * Support for Ubuntu 16.04.0...5 LTS
 * Support for Ubuntu 18.04 LTS
