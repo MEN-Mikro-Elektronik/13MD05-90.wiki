@@ -12,3 +12,9 @@
 * Testreport shall be developed with contents: test environment description, testcases with results, instruction on how to perform the tests
 * mdiswiz executable for Linux and Windows
 * mdiswiz supports at least all boards of **MDISTestSystem 1**
+
+# General Obligations
+
+* Requirements from MEN document MDIS-_Requirements.docx
+* [Configuration Management Plan for MDIS](https://github.com/MEN-Mikro-Elektronik/13MD05-90/wiki/Configuration-Management-Plan-for-MDIS)
+* [Rules for MDIS low-level drivers](https://github.com/MEN-Mikro-Elektronik/13MD05-90/wiki/Rules-for-MDIS-low-level-drivers)
