@@ -6,4 +6,4 @@ Welcome to the 13MD05-90 wiki!
 
 [Milestone Obligations](https://github.com/MEN-Mikro-Elektronik/13MD05-90/wiki/Milestone-Obligations): Milestone obligations for MDIS releases, referenced from milestones.
 
-[General Collaboration Agreements}(https://github.com/MEN-Mikro-Elektronik/13MD05-90/wiki/General-Collaboration-Agreements): Agreements on the collaboration between JPE and MEN on GitHub
+[General Collaboration Agreements](https://github.com/MEN-Mikro-Elektronik/13MD05-90/wiki/General-Collaboration-Agreements): Agreements on the collaboration between JPE and MEN on GitHub
