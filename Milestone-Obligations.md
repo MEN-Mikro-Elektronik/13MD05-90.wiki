@@ -2,7 +2,7 @@
  
 * All drivers related to hardware of **MDISTestSystem 2** shall be reworked and shall have a test for the main functionality
 * mdiswiz supports at least all boards of **MDISTestSystem 2**
-* [Configuration Management Plan for MDIS (tbd.)](https://github.com/MEN-Mikro-Elektronik/13MD05-90/wiki/Configuration-Management-Plan-for-MDIS)
+* [Configuration Management Plan for MDIS (2018-10-26, commit cfa8ba3)](https://github.com/MEN-Mikro-Elektronik/13MD05-90/wiki/Configuration-Management-Plan-for-MDIS/cfa8ba3476c68dbf93a06f43f7a9975037ac2cb9)
 * BL51E shall be supported
 
 # Obligations since release 13MD05-90_01_21
