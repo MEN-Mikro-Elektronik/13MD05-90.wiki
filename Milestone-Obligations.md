@@ -22,3 +22,4 @@
 * [Configuration Management Plan for MDIS (2018-07-24, commit 6baf009)](https://github.com/MEN-Mikro-Elektronik/13MD05-90/wiki/Configuration-Management-Plan-for-MDIS/6baf0092c58fc1c0f6afa3c5e1b1ae72e48286ec)
 * [Rules for MDIS low-level drivers (2018-07-24, commit dc7636c)](https://github.com/MEN-Mikro-Elektronik/13MD05-90/wiki/Rules-for-MDIS-low-level-drivers/dc7636c8f5209dc0f146dafe9f95d1ee68cdd511)
 * [Milestone assigned issues](https://github.com/MEN-Mikro-Elektronik/13MD05-90/issues) 
+* Every Milestone needs to meet all requirements from previous Milestones
