@@ -22,4 +22,4 @@
 * [Rules for MDIS low-level drivers (2018-07-24, commit dc7636c)](https://github.com/MEN-Mikro-Elektronik/13MD05-90/wiki/Rules-for-MDIS-low-level-drivers/dc7636c8f5209dc0f146dafe9f95d1ee68cdd511)
 * [Milestone assigned issues](https://github.com/MEN-Mikro-Elektronik/13MD05-90/issues) 
 * Every Milestone needs to meet all requirements from previous Milestones
-* [General Collaboration Agreements](https://github.com/MEN-Mikro-Elektronik/13MD05-90/General_Collaboration_Agreements)  shall be considered during the work on this project
+* [General Collaboration Agreements](https://github.com/MEN-Mikro-Elektronik/13MD05-90/General-Collaboration-Agreements)  shall be considered during the work on this project
