@@ -106,7 +106,7 @@ At least each .c and .h file shall contain the following license text in the hea
 ```
 
 At least each .c and .h file shall contain a MEN copyright like "Copyright (c) 2018, MEN Mikro Elektronik GmbH".
-Because the exact format of the MEN copyright note is tbd. there is currently no need to change any existing copyright.
+~~Because the exact format of the MEN copyright note is tbd. there is currently no need to change any existing copyright.~~
 
 
 ## <MDIS_ConfRule_0009> Build Folder Structure
