@@ -4,6 +4,7 @@
 * mdiswiz supports at least all boards of **MDISTestSystem 2**
 * [Configuration Management Plan for MDIS (2018-10-26, commit cfa8ba3)](https://github.com/MEN-Mikro-Elektronik/13MD05-90/wiki/Configuration-Management-Plan-for-MDIS/cfa8ba3476c68dbf93a06f43f7a9975037ac2cb9)
 * BL51E shall be supported
+* Requirements from MEN document MDIS-_Requirements.docx (2019-02-01, issue 0.5)
 
 # Obligations since release 13MD05-90_01_21
  
@@ -18,7 +19,6 @@
 
 # General Obligations
 
-* Requirements from MEN document MDIS-_Requirements.docx (2018-05-29, issue 0.1)
 * [Rules for MDIS low-level drivers (2018-07-24, commit dc7636c)](https://github.com/MEN-Mikro-Elektronik/13MD05-90/wiki/Rules-for-MDIS-low-level-drivers/dc7636c8f5209dc0f146dafe9f95d1ee68cdd511)
 * [Milestone assigned issues](https://github.com/MEN-Mikro-Elektronik/13MD05-90/issues) 
 * Every Milestone needs to meet all requirements from previous Milestones
