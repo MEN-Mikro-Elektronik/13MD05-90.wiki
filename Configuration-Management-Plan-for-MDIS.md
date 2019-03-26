@@ -48,6 +48,9 @@ A release of the package 13MD05-90 requires the following preconditions:
 
 A release of a submodule requires the following preconditions:
 
+* The documentation of the submodule is up to date.
+Most Low-Level drivers and some other submodules have a Doxygen generated user documentation.
+This documentation must be updated after any changes at the sources to be consistent.
 * All fixes and changes in development branches are merged into the master branch.
 * The source is presentable and has release quality (no debug stuff, correct comments, correct header, ...).
 * The master branch has a tag which represents the revision of the submodule.
