@@ -132,7 +132,8 @@ In submodules shall be never a submodul be used because of possible version conf
 ## <MDIS_ConfRule_0013> Readme File
 
 Each repository shall have a readme which shortly describes the contents and other important informations (e.g. test tools usage, build parameters usage…).  
-The preffered format of readme files shall be markdown and the preffered name shall be "README.md".
+The prefered format of readme files shall be markdown and the prefered name shall be "README.md".
+The README.md of the 13MD05-90 repo shall list the tested Linux distributions and kernel versions.
 
 ## <MDIS_ConfRule_0014> Binary Constrain
 
