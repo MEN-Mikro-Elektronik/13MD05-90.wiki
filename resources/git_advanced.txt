@@ -1,0 +1,16 @@
+Diff / Merge Tool configuration:
+################################
+diff.tool=meld
+difftool.prompt=false
+difftool.meld.cmd=meld $LOCAL $REMOTE
+merge.tool=meld
+mergetool.meld.cmd=meld $LOCAL $MERGED $REMOTE --output $MERGED
+
+Log Aliases:
+############
+alias.ll=log --graph --decorate --abbrev-commit --date-order
+alias.lla=!git ll --all
+alias.lsa=!git ls --all
+alias.lva=!git lv --all
+alias.ls=log --graph --date=format:"%y-%m-%d %H:%M" --format=format:"%C(yellow)%h %C(cyan)%cd %C(yellow)%<|(37,trunc)%cn %Cgreen%d%n %<(70,trunc)%s" --date-order
+alias.lv=log --graph --format=format:"%C(yellow)%h%Creset %<(55,trunc)%s %Cgreen%<(25,trunc)%d" --date-order

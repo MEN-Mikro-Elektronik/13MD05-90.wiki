@@ -1,18 +1,24 @@
-# MEN Guideline for SW Configuration Management (SW-CM)
+# Guideline for SW Configuration Management (SW-CM)
 
-This guideline states how to use Git and related web UIs as an SCM (Source Code Management) System during the development of MEN products. It names best practices and describes the general SW-CM workflows used during product development at MEN.
+This guideline describes how to use the Version Control System **Git** and the Repository Management System **GitLab** for SW development at *duagon Germany*. It defines the SW configuration management roles and worksflows.  
 
-If there are any questions or remarks regarding this guideline, please contact the MEN SW-CM Workgroup, which is maintaining this guideline: SW-Code-Management@men.de
+Notes:
+
+* The term **SW development** includes also IC/FPGA development!
+* **SW-EC** stands for SW Export Control and must be considered in some SW-CM tasks (explicitely noted in this document). For more informations about SW-EC, see related *duagon Germany* Standard *MEN_S000077_en* or Wiki https://wiki.dev.men.de/menwiki/doku.php?id=dev:sw:export_control:start.
+
+If there are any questions or remarks regarding this guideline, please contact the SW-CM Workgroup, which is maintaining this guideline: SW-Code-Management@duagon.com
 
 # Git Setup
 ## Git Installation
-Generally, at MEN IC Design and SW Development, **git version 1.9.5 or later** shall be used. In general we recommend using a recent version.  
-As there were some problems concerning submodule usage the version 2.9\* shall not be used.  
+It is recommended to use a recent git version (at least version 2.22).
+See https://en.wikipedia.org/wiki/Git#History for the current maintained git versions.
+
 For specific projects (especially safety related), other fixed versions may be used. In that case, please refer to the CMP (Configuration Management Plan) of the product.
 
-**Windows@MEN**
+**Windows**
 
-At MEN, Git can be installed from the Matrix42 Software Depot. Open the software depot by right click on the Matrix42 software depot symbol and select the Git package.
+Git can be installed from the Matrix42 Software Depot. Open the software depot by right click on the Matrix42 software depot symbol and select the Git package.
 
 **Linux**
 
@@ -27,8 +33,7 @@ Before using git, your installation shall be setup properly by performing the st
 | Action                               | Command                                                     | Notes                                |
 | ------------------------------------ | :---------------------------------------------------------- | ------------------------------------ |
 | Configure username                   | `$ git config --global user.name "Doe,John"`                | Enter your first and last name here. |
-| Configure email address              | `$ git config --global user.email "john.doe@men.de"`        | Enter your email address here.       |
-| Avoid whitespace and line ending issues | `$ git config --global core.ignorecase false` <br>Windows:<br />`$ git config --global core.autocrlf true`<br />Linux :<br />`$ git config --global core.autocrlf false` | The autocrlf depends on the operating system that hosts the development environment. |
+| Configure email address              | `$ git config --global user.email "john.doe@duagon.com"` | Enter your email address here.       |
 | View all configured settings         | `$git config --list`                                        |       |
 
 For further customization, useful aliases or git tips & tricks visit the official [git documentation](https://git-scm.com/doc) or [git_advanced.txt](resources/git_advanced.txt).
@@ -50,17 +55,14 @@ Alternatively, putty can also be used to create an SSH key pair.
 
 **2. It is recommended to use a pass-phrase for your ssh-key (two factor authentication).**
 
-When using a web UI (like gitLab, gitHub or bitBucket), you then need to add your **public** key to your user account. Refer to the appendix for more information.
+When using a web UI (like GitLab, GitHub or bitBucket), you then need to add your **public** key to your user account. Refer to the appendix for more information.
 
 # Git Usage
-This chapter does not give a description of the git commands and their general usage. It lists best practices and details about the specific usage of Git at MEN.  
+This chapter does not give a description of the git commands and their general usage. It lists best practices and details about the specific usage of Git at *duagon Germany*.  
 In order to understand and learn the basic concept of git, visit https://git-scm.com/. A command reference is also given at this location.
 
-## Web UI
-Currently, MEN uses bitbucket as a user interface to our repository database.
-
 ## Git ignore files
-You can explicitly ignore files in your local repository so that they are not listed as untracked files and you don't have to stash or delete them. Therefore a `.gitignore` file lies beneath your `.git` folder and it can list any file or folder (even subfolders) which shall be ignored. The `.gitignore` file itself shall be checked in with the rest of the repository contents.
+You can explicitly ignore files in your local repository so that they are not listed as untracked files and you don't have to stash or delete them. Therefore a `.gitignore` file lies besides the `.git` folder and it can list any file or folder (even subfolders) which shall be ignored. The `.gitignore` file itself shall be checked in with the rest of the repository contents.
 
 **Example .gitignore file**  
 
@@ -122,6 +124,14 @@ Git allows you to specify certain attributes for files which are listed in a `.g
 *.rbf binary
 # add other settings here
 ```
+
+## Git LFS
+Git LFS (large file storage) allows storage of large files such as graphics ressources in a location outside the repository.
+This may significantly speed up git operations such as clone.
+GitLab supports LFS.
+More information on the topic can be found here:
+https://docs.gitlab.com/ee/topics/git/lfs/
+https://git-lfs.github.com/
 
 ## Git commit message layout
 A well-crafted Git commit message is the best way to communicate context about a change to fellow developers. A diff will tell you _what_ changed, but only the commit message can properly tell you _why_. Well formatted commit messages also greatly increase the effectiveness of certain git commands related to history browsing, e.g. `blame`, `revert`, `rebase`, `log`, `shortlog`.
@@ -197,18 +207,25 @@ This chapter was mainly inspired by this article: https://chris.beams.io/posts/g
 
 ## Submodule Usage
 
+### General
+
 It often happens that while working on one project, you need to use another project from within it. Perhaps it's library that a third party developed or that you're developing separately and using in multiple parent projects. A common issue arises in these scenarios: you want to be able to treat the two projects as separate yet still be able to use one from within the other.
 
-Git addresses this issue using submodules. Submodules allow you to keep a Git repository as a subdirectory of another Git repository. This lets you clone another repository into your project and keep your commits separate.
+Another scenario: You would like to share some C header files from different projects.
+
+Git addresses these issues using submodules. Submodules allow you to keep a Git repository as a subdirectory of another Git repository. This lets you clone another repository into your project and keep your commits separate.
+
+### Working with Submodules
 
 If submodules are used, they shall be defined using **relative** paths only.
 
 So instead of using
 
-    git submodule add -b master http://JohnDoe@men-swdev1.intra.men.de:7990/scm/ic16af31-00/16af31-00_src.git 
+    git submodule add -b master
+    https://swdev-git1.dev.men.de/IC16AF31-00/16af31-00_src.git
 use  
 
-    git submodule add -b master ../../ic16af31-00/16af31-00_src.git 
+    git submodule add -b master ../../IC16AF31-00/16af31-00_src.git
 
 If you checkout an existing project which uses submodules, you can fetch the submodule contents right away
 
@@ -228,6 +245,29 @@ Submodules are defined in the .gitmodules file of a repository.
 **More information:**
 
 https://git-scm.com/book/en/v2/Git-Tools-Submodules
+
+### Searching for Submodules
+
+If you have a project which uses one or more submodules and you need to make a change to one of the submodules, it may be interesting to know which other projects also include the corresponding submodule. This is important because this project may need to be updated too or the planned change must not be applied to that project. Another case could be, that you would like to move a project and want to check if the project is used as a submodule by another project. So, moving it would cause problems.
+
+For these scenarios a tool was implemented to search our internal GitLab server (currently swdev-git1.dev.men.de) for projects which include a given (Submodule-)Project as a submodule. Search is done on all projects on the server, in their default branch (normally master). Additionally, the version (hash) in which the submodule is included by the project is listed. The tool is installed and pre-configured on SWSERVER1. To use the tool just login to SWSERVER1 via ssh with your own account.
+The following shows how the tool is called:
+    
+    GitLabSubmoduleSearch <project_name>
+
+      <project_name>: Name of submodule (project/repo) to search for
+
+    OR
+
+    GitLabSubmoduleSearch --listall
+
+    Lists all projects which include submodules
+    
+As shown above the tool can also be used to generate a list of all projects on the server which include submodules. In this mode the projects are listed together with their submodules. Additionally, the version (hash) in which each submodule is include in the project is printed out. This call is automatically done on SWSERVER1 on a daily basis. The output is stored on SWSERVER1 in the following location:
+
+`/disc/GitLab/list_of_all_submodules.txt`
+
+The date and time when the list was created can be found in the list header.
 
 ## Merging Branches
 Git offers several ways to merge commits from one branch into another. Please read the Git documentation about merge and rebase with its many options.
@@ -260,7 +300,7 @@ The reason why this is important, is that other people might pull in your commit
 
 This provides a clean repository history by avoiding unnecessary commits in the *target branch* by squashing all commits of the *source branch* into a single, meaningful commit.
 
-**Shall be used for temporarily *source branches* (feature, hotfix, release):**
+**Could be used for temporarily *source branches* (feature, hotfix, release):**
 
 * feature --> development
 * hotfix --> development
@@ -308,7 +348,8 @@ This provides a great traceability and context on the *source branch* being merg
 3. Push the *target branch* to origin.
 
 ## Git Tags
-At MEN only annotated Tags are used. They contain more information, which is desired:
+Only annotated tags shall be used. They contain the following information:
+
 - Who created the tag.
 - When the Tag was created.
 - Additional information can be given in the annotation.
@@ -317,70 +358,506 @@ Additionally, git describe works properly on annotated tags - leightweight tags 
 
 For safety developments, signing a tag should be considered.
 
-A Tag shall be named according to the *MEN Guideline for Naming Conventions for Programmable Devices*:
-`pppppp-PP_MM_mm`
+**Release Tag**
 
-p/P = MEN article number of the product
+The following convention should be used for release tags, if no other tags already exist or if it is applicable:
+
+``<project/repo-name>_<MM>_<mm>``
+
 MM = Major revision number
 mm = Minor revision number
 
-**Example Tag:**
-
+Example:
 Revision 1.12 of the A021 U-boot gets tagged `14A021-00_01_12` and the resulting binary programming file is `14A021-00_01_12.bin`.
 
-# Repository Hierarchy
-Git Repositories shall be organized within the web UI.
+**For repos with existing tags, it may be necessary to stick to the naming scheme already in use in order to be consistent.**
 
-**BitBucket Repository Hierarchy:**
+**Beta Tag**
 
-- Every product shall have a BitBucket Project named as the article number. 
-- Each repository contained within this project shall have the MEN article number as a prefix.
+A beta tag has the same layout as the release tag of the next release, plus the suffix `_b<1..9>`, example: `14A021-00_01_12_b1`
 
-**GitLab Repository Hierarchy:**
+# GitLab Usage
 
-- Every product shall have a GitLab Group named like this:
-`KKpppppp-PP`
+This section describes the basic GitLab server structure we use, basic GitLab terms/functionality and defines conventions for the GitLab usage. It also explains how to use the GitLab WebUI for our daily work.
 
-p/P = MEN article number of the product  
-K = Key (see table below)
+## GitLab Terminology
 
-| Project type                                                 | MEN Article Group | Key  |
-| :----------------------------------------------------------- | :---------------- | ---- |
-|IC: top level Design (e.g.  CPU onboard FPGA or carrier card) | 16                | IC   |
-|IC: IP core (one basic function, e.g. GPIO or UART)           | 16                | IP   |
-|IC: Test tools/Simulation/Test benches                        | 16                | TB   |
-|SW: Linux (Driver or BSP)                                     | [10/13]-90        | L    |
-|SW: OS independent MDIS driver                                | 13XXXX-06         | M    |
-|SW: VxWorks (Driver or BSP)                                   | [10/13]XXXX-60    | V    |
-|SW: Microsoft Windows (Driver, BSP or InstallSets)            | [10/13]XXXX-[70/77/78] | W |
-|SW: QNX (Driver or BSP)                                       | [10/13]XXXX-[40/45] | Q  |
-|SW: Greenhills Integrity OS (Driver or BSP)                   | [10/13]XXXX-[20]  | INT  |
-|SW: Firmware (BIOS, U-boot, MENMON)                           | 14XXXX            | F    |
-|Generic Board/system with multiple repos, e.g. 10CB30C        | 10/13/14/16       | B    |
-|PT: Test software and tools (No disc images!)                 | –                 | PT   |
+* **GitLab Project**: May comprises repository, issues, wiki, users and permissions.
 
-- Each GitLab project (repository) contained within this group shall have the MEN article number as a prefix.
+* **GitLab Group**: A collection of subgroups, projects and users with permissions. GitLab groups resides at the top level of the GitLab tree.
 
-A project can contain multiple repositories. However, for smaller projects it is legit to have a single repository hosting all contents. Generally, re-usable code should be hosted in a seperate repository and included as a [submodule](#Submodule-Usage).
+* **GitLab Subgroup**: A collection of projects and users with permissions. GitLab Subgroups resides beneath a GitLab group or other subgroup.
 
-The MEN standard for Configuration Management Plans "MEN_S000032_en.docx" gives a valid proposal for a repository structure in chapter "Source Code Repositories":
-
-![resource](resources/repo_structure.png)
+* **GitLab Namespace**: Unique name and URL for:
+  * User:
+    <gitlab-server>/<user-name>
+    e.g. https://swdev-git1.dev.men.de/DPfeuffer
+    Note: A user namespace can only contain projects but no subgroups.
+  
+  * Group:
+    <gitlab-server>/<group-name>
+    e.g. https://swdev-git1.dev.men.de/f14f229
+  
+  * Subgroup:
+    <gitlab-server>/<group-name>/<subgroup-name>
+    e.g. https://swdev-git1.dev.men.de/tools/docker
+  
+* **GitLab Project Slug**: The last part of an URL that references to a GitLab project:
+  <gitlab-server>/.../<project-slug>
+  e.g. swdev-git1.dev.men.de/f14f229/**14f229**
 
 
+## Git Servers used by *duagon Germany*
 
-For more details, please refer to MEN_S000032_en.docx.
+| Server     | WebUI URL                               | Description               | Usage                                                        |
+| ---------- | --------------------------------------- | ------------------------- | ------------------------------------------------------------ |
+| swdev-git1 | https://swdev-git1.dev.men.de/          | Internal SW GitLab Server | SW Development                                               |
+| men-git1   | https://men-git1.intra.men.de/          | Internal NPI GitLabServer | NPI Software                                                 |
+| GitLab.com | https://gitlab.com/duagon               | External GitLab Server    | External accessible Git repos (e.g. mirrored from *swdev-git1*) |
+| GitHub.com | https://github.com/MEN-Mikro-Elektronik | External GitHub Server    | External accessible Git repos (deprecated/EOL)               |
 
-# Git Workflow at MEN
+***GitLab.com* Notes**:
+
+* In the future, the *GitLab.com* server shall be used to provide access to git repos from third parties (customers, contributors) either by storing repos there or by mirroring content from *swdev-git1*. For details see chapter GitLab Mirroring.
+* For the content provided from *duagon Germany* we use currently the group duagon (URL: https://gitlab.com/duagon). However, the name *men* shall be ommitted in the future so we have to think about using another group name.
+
+***GitHub.com* Notes**:
+
+* In the future, the *GitHub.com* server shall be no longer used. The MDIS content shall be moved to *swdev-git1* and from there mirrored to *GitLab.com* OR the content shall be moved to *GitLab.com*.
+
+### GitLab User Groups
+
+GitLab User Groups are used to group users together. A GitLab User Group are just an ordinary GitLab group with several users, but mostly without any GitLab project.
+
+We use the following GitLab User Groups for *swdev-git1* and *GitLab.com*:
+
+* Location specific user groups, according this schema:
+
+  \<company indication\>-\<role\>
+  The acronyms of the table under chapter *GitLab.com Account Rules* will be used as company indication. Currently, only the following user groups are defined:
+
+  - NBG-Developers : SW developers of *duagon Germany*
+  - DTK-Developers : SW developers of *duagon Swizerland*
+  - MAD-Developers: SW developers of *duagon Spain*
+  - GLD-Developers: SW developers of *duagon Gaillard*
+
+  Note the old **IntDevelopers** group at *swdev-git*1 is deprecated and will be replaced by the group NBG-Developers.
+
+* User groups for external companies, according this schema:
+
+  EXT-\<company name\>
+
+  **Example**
+
+  Company: SafeinTrain GmbH  
+
+  Name of user group: EXT-SafeInTrain
+
+### *GitLab.com* Account Rules
+
+*GitLab.com* account names of duagon employees shall be named according this schema:
+
+\<company indication\>-\<first letter of first name\>\<surname\>
+
+All lower case!
+
+The following *Legal Entity Acronyms* (defined in d-044590-064336) shall be used as company indication:
+
+| Company                          | BU                   | Land        | Location       | Acronym |
+| -------------------------------- | -------------------- | ----------- | -------------- | ------- |
+| MEN Mikro Elektronik GmbH        | Computing Systems    | Germany     | Nuremberg      | NBG/nbg |
+| duagon AG                        | Network & Control    | Switzerland | Dietikon       | DTK/dtk |
+| ToR Madrid                       | Engineering Services | Spain       | Madrid         | MAD/mad |
+| MEN Gaillard                     |                      | France      | Gaillard       | GLD/gld |
+| duagon India Pvt Ltd             |                      | India       | New Dehli      | DEL/del |
+| duagon International GmbH        |                      | China       | Shanghai       | SHN/shn |
+| OEM Technology Solutions Pty Ltd |                      | Australia   | Sydney         | SYD/syd |
+| MEN Micro, Inc.                  |                      | USA         | Blue Bell Pike | BBL/bbl |
+
+These accounts shall be company related accounts with e-mail address *@duagon.com but no private accounts!
+
+**Example**
+
+Dieter Pfeuffer from BU-CS Germany:
+
+GitLab User: **nbg-dpfeuffer**
+
+E-Mail Address: dieter.pfeuffer@duagon.com
+
+
+## GitLab Permissions
+
+### Role Permissions
+
+Overview of basic role permissions:
+
+* GitLab provides five role permissions (*Guest*, *Reporter*, *Developer*, *Maintainer*, *Owner*).
+* Normally, members of *NBG-Developers* (or the user group itself) will be added with *Maintainer* role permission to projects/subgroups.
+* Per default, only a *Maintainer* and *Owner* can:
+  * create (sub)groups
+  * push to protected branches
+* Per default, *Developer*, *Maintainer* and *Owner* can:
+  * create projects
+  * create branches
+  * create and operate merge requests
+  * push to unprotected branches
+* A user with *Maintainer* role permission who creates a new subgroup will get *Owner* role permission for the new created subgroup. This does not apply to newly created projects.
+
+For a detailed description of permissions, see https://docs.gitlab.com/ee/user/permissions.html#permissions.
+
+### Permission Inheritance
+
+GitLab inherits members/(sub)goups in the following manner:
+
+* All **members** with access to a (sub)group (=parent group) **are inherited** by the child (sub)group/project below it with the same role permission.
+* All **user (sub)groups** with access to a (sub)group (=parent group) **are NOT inherited** by the child (sub)group/project below it.
+* Inherited members can not be removed from a (sub)group/project nor their role permission can be changed.
+  => Only direct members of a  (sub)group/project can be removed or their role permissions be changed.
+
+### *swdev-git1* Standard Users
+
+For a consistent structure, standard users (e.g. NBG-Developers) have restricted rights to create projects and (sub)groups:
+
+* No groups can be created at top level.
+* Technically, projects can be created at top level by a standard user,
+  however **this is not desired, please don't do it!**
+* Projects and subgroups can only be created within subgroups where the standard user is a direct or inherited member or belongs to a direct added user group.
+* Normally, standard users have *maintainer* role permission in projects/subgroups.
+
+### *swdev-git1* Administrators
+
+* Administrators have the rights to create projects and (sub)groups at any location, however nobody shall create any project at top level.
+* All members of the SW Config Management work group from development department have administrator rights.
+
+## GitLab Structure
+We are currently restructuring the content on *swdev-git1* to improve the usability. In the past, many content was migrated from our old Bitbucket Git server as it was, other content was added without clear regulations how to do it properly. This led to a confusing structure in which it was difficult to find one's way around.
+
+### *swdev-git1* Restructuring Rules
+
+1. In the long term, it would be nice to have all old content moved into the new structure under the ***Project*** group (for details of the structure see below) but because of the large number of projects, there is no plan to do this immediately.
+
+2. Anyone can move their projects into the new structure when they make changes to a project.
+
+3. Before a repo is moved, it must be checked whether it is used as a submodule.
+
+4. You have two possibilities to change the location of a submodule repo, but in any case all references to the submodule must be adapted to the new submodule repo location!
+
+   **a) Move the submodule repo to a new location:**
+   Caution: Checking out older commits from a parent repo of the submodule can lead to problems if the submodule no longer exists in the old location!
+   OR
+
+   **b) Make the submodule repo read-only and store a copy of it in the new structure:**
+   To set a project read-only, use the GitLab archieve functionality:
+   *Settings --> General --> Advanced --> Archive project*
+   This causes the project to be marked with the red note *Archived project! Repository and other project resources are read-only* and the project is hidden from search.
+
+### Structure Rules
+
+1. All (sub)groups and projects which are uncritical according to SW-EC, shall be created with the visibility level *internal* (or *private* if it is just for you).
+   **Critical SW according SW-EC must not be stored in projects with the visibility level *internal* to prevent unouthorized access!**
+2. The *NBG-Developers* user group shall be invited as *Maintainer* to all subgroups below a certain structure subgroup level to allow the creation of subgroups beneth this subgroup level. This user group will not be assigned above this subgroup level to keep the structure consistent.
+3. Observe the descriptions of the subgroups for their intented use!
+4. **If you need a new subgroup, please send an e-mail to SW-Config-Management@duagon.com with the following group details:**
+   - Group name
+   - Group description
+   - Group avatar
+     Note: See chapter *How To Create a GitLab Group* for more information about these group details!
+
+5. All user groups shall be created below the ***User*** group.
+6. All GitLab projects (repos) shall be created under the ***Project*** tree within a suitable subgroup. Existing subgroups shall be used (if suitable).
+7. All general, not SW product specific content shall reside under the ***Project/General*** tree. The following subgroups are already defined:
+   * ***Project/General/Tools/***(*USB*, *Network*, *Memory*, ...):
+     Tools for querying, configuring, testing HW-related interfaces/devices.
+   * ***Project/General/DevOps/***(CfgMgmt, Playground, ...):
+     DevOps stuff (this CM guideline and other config management things, CI tools, ...).
+   * ***Project/General/Templates/***(C, Icons, ...):
+     Templates for programmers.
+
+8. All SW product specific content shall reside in a SW product specific article subgroup within the corresponding article base number subgroup.  Example: ***Project/13/13Y061-90***
+
+   Note: In the past, we used a SW product specific key as prefix (e.g. *L* for Linux) in the subgroup name (e.g. *L13Y062-90*). The prefix was introduced for structuring under *Bitbucket* where no hierarchies were possible. For new subgroups, the prefix should no longer be used! For old subgroups, the table of keys can be found in the appendix.
+
+**If you have doubts where to store your GitLab Projects/Subgroups, please ask SW-Config-Management@duagon.com for assistance!**
+
+### Conventions for GitLab (Sub)Groups
+
+* The GitLab (sub)group name:
+  * shall beginn with an uppercase letter (or a number)
+  * shall be uppercase for article and abbrevation names (e.g. *13Y061-90*, FPGA)
+  * may contain upercases as word seperator (e.g. *DevOps*)
+  * must not contain any blanks
+* Each (sub)group shall have a meaningful description.
+* If suitable, a (sub)group should have a meaningful avatar. Observe the rights of use!
+  Note: https://uxwing.com/ Provides icons free to download and use in personal and commercial projects without any attribution.
+
+### Conventions for GitLab Projects
+
+* The GitLab project name:
+  * shall be lower case
+  * must not contain any blanks
+  * shall be an individual name that reflects the content of the repo (e.g. ***eeprod***)
+    OR
+    shall repeat the name of the subgroup, but lower case (e.g. ***13z196-90*** in subgroup *13Z196-90*)
+  * can be suffixed with further keywords (e.g. *16z139-00**_src***, *16z139-00**_tb***) 
+* The project slug shall not be manually modified (take over the automatically created entry)
+* Each project shall have a meaningful description.
+
+### Conventions for Git Repos
+
+* A SW project can comprise multiple repos. However, for smaller projects it is legit to have a single repo hosting all content.
+* Re-usable code should be stored in a seperate repo and included as a [submodule](#Submodule-Usage).
+* The MEN standard for Configuration Management Plans "MEN_S000032_en.docx" gives proposals for repository structures.
+
+## HowTo Create a GitLab (Sub)Group
+
+**1. Open the new (sub)group page**
+
+a) For new **group**:
+Note: You require special rights for creating groups in GitLab (see above).
+
+* View groups (*GitLab* -> *Groups* -> *Explore Groups*)
+* Press the *New group* button
+
+b) For new **subgroup**:
+* Navigate into group
+* Pull-down *New project* then select and press *New subgroup* button
+
+**2. Fill in the new group page**
+
+- Group name: Specify name according chapter *Conventions for GitLab (Sub)Groups*
+- Group URL: Take over automatically created entry
+- Group description: Specify a meaningful description for the group
+- Group avatar: Provide a meaningful picture, related to the group. Observe the rights of use!
+- Visibility Level:
+  - *Internal* for uncritical SW according SW-EC
+  - ***Private* for critical SW according SW-EC**
+- Press *Create group* button
+
+**3. Add NBG-Developers to the new created group**
+
+- Open *Members* configuration page from the new created group
+- Switch to *Invite group* tab
+- Specify *NBG-Developers* in the *Select a group to invite* field
+- Specify *Maintainer* as *Max access level*
+- Press *Invite* button
+
+## HowTo Create a GitLab Project
+
+**1. Open the new project page**
+
+* Navigate to the group to which the project should belong
+* Press *New project* button
+
+**2. Fill in the new project page**
+
+- Project name: Specify name according chapter *Conventions for GitLab Projects* above
+- Project URL: Take over default entry
+- Project slug: Take over automatically created entry
+- Project description: Specify a meaningful description for the project
+- Visibility Level:
+  - *Internal* for uncritical SW according SW-EC
+  - ***Private* for critical SW according SW-EC**
+- Press *Create project* button
+
+## GitLab Merge Requests
+
+A Merge Request (*MR*) is a *request* to *merge* one branch into another.
+
+This section describes just the used MR handling at *duagon Germany*. For a detailed description of MRs, please refer to https://docs.gitlab.com/ee/user/project/merge_requests/getting_started.html .
+
+### Nomenklatur
+
+* Source Branch: The branch you added your changes into.
+* Target Branch: The branch you request to merge your changes into.
+
+ ### HowTo submit a Merge Request
+
+**Prerequisites**
+
+- [x] Your Source Branch is ready (all changes commited, branch pushed) for a merge into the Target branch
+- [x] You have the permissions to initiate a MR
+
+**1. Initiate the MR**
+
+* From the WebUI, navigate to your Source Branch and press the "Create merge request" button
+
+**2. Fill out the MR form**
+
+* Adjust Source/Target Branch if necessary
+* Title
+* Description
+* Assignee
+* Merge options: Delete source branch when merge request is accepted.
+
+**3. Submit the MR**
+
+* Press *Submit merge request* button
+
+Note: An e-mail will be sent to the assignee about the open merge request. 
+
+### HowTo process a Merge Request
+
+The open MRs assigned to you are shown in your *Merge request* list and *To-Do list*.  
+
+**Prerequisites**
+
+- [x] You have an open MR assigned to you
+
+**1. Open the MR**
+
+* With the MR link from the e-mail notification
+
+OR
+
+* From your *Merge request* list or *To-Do list*
+
+**2. Evaluate the MR**
+
+* Press the *Open in Web IDE* button to view the changes
+
+**3. Do the Merge or reject it**
+
+* To do the merge: Press the *Merge* button to perform the merge (and to delete the Source Branch if requested)
+* To reject the merge: Add a meaningful comment then press the "Close merge request" button to close (reject) the MR
+
+## GitLab Mirroring
+
+This chapter describes the mirroring of repos between the internal *swdev-git1* GitLab server and the external *GitLab.com* server.
+
+We distinguish between Push Mirroring and Pull Mirroring from the *swdev-git1* view:
+
+* Push Mirroring: *swdev-git1* --> *GitLab.com*
+* Pull Mirroring: *swdev-git1* <-- *GitLab.com*
+
+### Nomenklatur
+
+* O-Repo: Original repo, the repo that will be mirrored (mirrored repo).
+* C-Repo: Clone repo, the reflection of the O-Repo (mirror repo).
+
+### Push Mirroring
+
+For mirroring of repos from *swdev-git1* to *GitLab.com* we use the GitLab built-in mirroring functionality.
+
+**Our Use Case**
+
+We use a self-managed GitLab instance closed to the public, but we have certain software we have to provide accessible for third parties. To achieve this, we use our internal GItLab instance *swdev-git1* to store O-Repos, and using push mirroring to *GitLab.com* accessible from outside. The C-Repos at *GitLab.com* can be created as public or private repository.
+
+**GitLab Push Mirroring Features**
+
+* A repository mirror at *GitLab.com* will be updated automatically.
+* You can also manually trigger an update at most once every 5 minutes on *GitLab.com*.
+* When push mirroring is enabled, only push commits directly to the mirrored repository (O-Repo) to prevent the mirror (C-Repo) diverging.
+* No other project content (project topics, description, avatar, issues, wiki) but repos with branches, tags, and commits are mirrored.
+
+#### HowTo Setup Push Mirroring
+
+Note: We are using the GitLab Push Mirroring support with Deploy Key usage.
+
+**Prerequisites**
+
+- [x] You are a maintainer of the O-Repo at *swdev-git1*
+- [x] You have an account at *GitLab.com*
+- [x] You are a maintainer of the group at *gitlab.com/duagon/\<subgroup\>* where the C-Repo shall resides
+
+**1. C-Repo at *GitLab.com*: Create new GitLab Project**
+Example:
+
+* Project URL: gitlab.com/duagon/project/13y061-90
+* Project slug: cpu-info
+  Note: Use the same name as of the O-Repo.
+* Project description: Display CPU related information (Linux) **[mirror]**
+  Note: Use the same description as of the O-Repo and add the suffix *[mirror]* to the description to indicate that this is a C-Repo.
+* Visibility Level: Private
+
+**2. O-Repo at *swdev-git1*: Configure mirroring in the GitLab Project**
+
+Example: https://swdev-git1.dev.men.de/project/general/tools/cpu/cpu-info
+
+Navigate to your project’s **Settings > Repository** and expand the **Mirroring repositories** section and configure the following parameter:
+
+* Git repository URL:
+  Input the remote repo SSH URL for the C-Repo, e.g. for:
+  	**https://**gitlab.com/duagon/project/13y061-90/cpu-info
+  you have to enter:
+  	**ssh://**gitlab.com/duagon/project/13y061-90/cpu-info**.git**
+* Mirror direction:
+  - Push
+  - Press *Detect host keys* button (shown only when URL is specified), then Fingerprints should be shown
+* Authentication method: SSH public key
+* Select *Only mirror protected branches* (if you want to restrict mirroring to certain branches of the O-Repo). The *master* branch is protected per default, so without any further configuration, only the *master* branch will be mirrored.
+* Click the *Mirror repository* button to save the configuration
+* In the *Mirrored repositories* list: Click the *Copy SSH public key* button to copy the *Deploy Key* into your clipboard
+
+**3. C-Repo at *GitLab.com*: Add the Deploy Key to the GitLab Project**
+
+Navigate to your project’s **Settings > Repository** and expand the **Deploy keys** section and configure the following parameter:
+
+* Key: Paste from the clipboard the copied  *Deploy Key*
+* Title: Use the last part of the  *Deploy Key*, e.g. git@swdev-git1.dev.men.de
+* Select *Grant write permissions to this key*
+* Press the *Add key* button
+
+**4. O-Repo at *swdev-git1*: Force Mirroring**
+
+Navigate to your project’s **Settings > Repository** and expand the **Mirroring repositories** section and force mirroring to test the settings:
+
+* In the *Mirrored repositories* list: Click the *Update now* button
+
+**5. C-Repo at *GitLab.com*: Check the repo content**
+
+Verify that the O-Repo is sucessfully mirrored to the C-Repo
+
+**6. C-Repo at *GitLab.com*: Assign permissions**
+
+Navigate to the **Members** page of the project or of the parent subgroup and use the **Invite member** or **Invite group** tab to grant access to the private repo with **role permission *Reporter***.
+
+**Caution:**
+
+* The role permission *Guest* is not sufficient to view/clone the repo.
+* The role permission Developer and higher allows e.g. to create branches or to push commits. This must be prevented in any case to a C-Repo to prevent mirroring conflicts!
+
+### Pull Mirroring
+
+For mirroring of repos from *GitLab.com* to *swdev-git1* we plan to use the GitLab API and a script in the future. However, push mirroring is not yet defined in detail, so this chapter is subject to change.
+
+**Our Use Case**
+
+For the outsourcing of SW projects, we need an external GitLab instance opened to third parties for collaboration. But to guarantee data availability and to have data backups, the SW shall also be stored at an internal GitLab instance. To achieve this, we use *GitLab.com* as our primary repository, and using pull mirroring to *swdev-git1*.
+
+**Pull Mirroring Features**
+
+tbd.
+
+#### HowTo Setup Pull Mirroring
+
+tbd.
+
+## GitLab Issues
+
+In general, GitLab Issues can be used to report bugs, tasks or ideas to be discussed. Also, issues are searchable and filterable. The issues can be created for a project but not a group/subgroup.
+
+For us: Bugs/concerns found during development can be tracked as issues in the associated Gitlab project.
+
+**However, bugs dicovered in released SW articles (and problems within complete systems with HW) shall be reported as a Problem Report (PR) in in-STEP. **
+
+# Git Workflow at *duagon Germany*
 
 *This chapter assumes that the reader has a basic understanding of the Git SCM.*
 
-This chapter gives general recommendations for the Git workflow at MEN. Projects shall consider these recommendations but may extend or modify them.
+This chapter gives general recommendations for the Git workflow. Projects shall consider these recommendations but may extend or modify them.
+
+## Software Configuration Management Plan
+
+For SW projects with third-party companies (e.g. outsourced projects, collaboration projects) or cross-team projects with many developers, a Software Configuration Management Plan shall be created.
+
+A Software Configuration Management Plan describes the configuration management for a project in detail. It defines the CM workflow for the project, assigns persons to the Git workflow roles and describes e.g. the issue and milestone handling.
+
+You can use the *01Axxx-_SwConfMgmtPlan.md* template, stored in the in-STEP database under *_IMS\Vorlagen - Document Templates\Documents SW"*.
 
 ## Branching Model
-The MEN branching model is derived from the Gitflow workflow (see: https://nvie.com/posts/a-successful-git-branching-model/). Gitflow defines a strict branching model designed around the project release. This provides a robust framework for managing larger projects. 
+The branching model is derived from the Gitflow workflow (see: https://nvie.com/posts/a-successful-git-branching-model/). Gitflow defines a strict branching model designed around the project release. This provides a robust framework for managing larger projects. 
 
-The following diagram shows the MEN branching model:
+The following diagram shows the branching model:
 
 ![resource](resources/branching_model.png)
 
@@ -389,7 +866,7 @@ The following diagram shows the MEN branching model:
 The central repo holds two main branches with an infinite lifetime:
 
 - `master`
-- `development`
+- `development` (or the short form `dev`)
 
 The `master` branch at `origin`  should be familiar to every Git user. Parallel to the `master` branch, another branch exists called `development`.
 
@@ -414,6 +891,10 @@ Each of these branches have a specific purpose and are bound to strict rules as 
 
 By no means are these branches "special" from a technical perspective. The branch types are categorized by how we use them. They are of course plain old Git branches.
 
+Supporting branches at `origin` shall be deleted if they are no longer required (e.g. after a supporting branch was merged) to prevent stale branches at `origin`. So best practice is to set the merge request option *Delete source branch when merge request is accepted*.
+
+Supporting branches can be prefixed with the name initials of the branch owner, e.g. *dp_hotfix_errhandling*. This is paractical if several developers work together on one SW project (especially on outsourced projects).
+
 **Feature Branches**
 
 - May branch off from: `development`
@@ -422,7 +903,7 @@ By no means are these branches "special" from a technical perspective. The branc
 
 Feature branches (or sometimes called topic branches) are used to develop new features for the upcoming or a distant future release. When starting development of a feature, the target release in which this feature will be incorporated may well be unknown at that point. The essence of a feature branch is that it exists as long as the feature is in development, but will eventually be merged back into `development` (to definitely add the new feature to the upcoming release) or discarded (in case of a disappointing experiment).
 
-Feature branches typically exist in local repos only (and temporarily in `origin` to handle merge requests).
+Feature branches typically exist in local repos only (and temporarily at `origin` to handle merge requests).
 
 **Release branches**
 
@@ -554,7 +1035,7 @@ For projects with only a small team size (1-3).
 
 ### Workflow Description
 
-1. The *Owner* creates the SCM project and all necessary repositories on the MEN Git server (=`origin`).
+1. The *Owner* creates the SCM project and all necessary repositories on the Git server (=`origin`).
 2. The *Developer* clones the repositories from `origin` to their local environment and perform commits directly on the `development` branch.
    Optional, new created feature branches could be used for new commits, but these feature branches must be merged into `development` before pushing the new commits to `origin`.
 3. Before a release, a code review may be performed. Findings need to be handled by the *Developer* before a release can be made.
@@ -583,7 +1064,7 @@ For projects with a greater team size (3+).
 
 ### Workflow Description
 
-1. The *Owner* creates the SCM project and all necessary repositories on the MEN Git server (=`origin`).
+1. The *Owner* creates the SCM project and all necessary repositories on the Git server (=`origin`).
    The *Owner* shall configure the SCM Git server to receive notification e-mails about important activities in the project (e.g. issues, merge requests).
 2. The *Developer* clones the repositories from `origin` to their local environment and perform commits on separate feature branches. Developers may work in forked repositories.
 3. When a *Developer* has finished a feature, he pushes the feature branch to `origin` and creates a merge request via the SCM web UI.
@@ -613,14 +1094,14 @@ For projects outsourced to a third-party company.
 
 For an outsourced project, a Configuration Management Plan with an exact role definition and assignment shall be provided.
 
-| Role              | Person             | Note                                                         |
-| ----------------- | ------------------ | ------------------------------------------------------------ |
-| Owner             | MEN_A              | The Owner is always a MEN employee.                          |
-| Maintainer        | TP_A               | The Maintainer is usually a third-party employee. Repository specific Maintainers could be named. |
-| Developer         | MEN_A/B TP_A/B     |                                                              |
-| Tester            | TP_C/D             | A Tester should not be a developer of the same repository.   |
-| Reviewer          | MEN_A/B/C TP_A/B/C | Developers may mutually review their feature branches and may participate in the code review before a release. |
-| Acceptance Tester | MEN_B              | The Acceptance Tester is always a MEN employee.              |
+| Role              | Person                | Note                                                         |
+| ----------------- | --------------------- | ------------------------------------------------------------ |
+| Owner             | duagon_A              | The Owner is always a duagon employee.                       |
+| Maintainer        | TP_A                  | The Maintainer is usually a third-party employee. Repository specific Maintainers could be named. |
+| Developer         | duagon_A/B TP_A/B     |                                                              |
+| Tester            | TP_C/D                | A Tester should not be a developer of the same repository.   |
+| Reviewer          | duagon_A/B/C TP_A/B/C | Developers may mutually review their feature branches and may participate in the code review before a release. |
+| Acceptance Tester | duagon_B              | The Acceptance Tester is always a duagon employee.           |
 
 *Note: TP_X stands for a person of the Third-Party company.*
 
@@ -636,14 +1117,15 @@ For an outsourced project, a Configuration Management Plan with an exact role de
 5. Before a release, a code review of the `development` branch may be performed. Findings need to be handled by the *Developer* before a release can be made.
 6. The *Tester* tests the software in the `development` branch. Findings (e.g. failed test cases) need to be handled by the *Developer* before a release can be made.
 7. The *Repository Maintainer* creates a `release-*` branch and is responsible for the merge process from `development` into `release-*`. Then all the release preparation tasks shall be performed.
-8. When a hotfix will be merged into a  `release-*` branch, the *Repository Maintainer* must decide if the *Tester* has to perform an additional test on the `release-*` branch or if an already performed hotfix specific test is sufficient.
-9. The *Repository Maintainer* tags the latest commit of the `release-*` branch with a beta tag.
-   The beta tag has the same layout as the release tag of the next release, plus the suffix `_b<1..9>`, example: `14A021-00_01_12_b1`
-10. The *Repository Maintainer* informs the *Owner* that a new release is prepared for the acceptance test. This shall be done with a new issue, assigned to the  *Owner* (and optional to the *Acceptance Tester*, if he is known). The issue title shall include the beta tag name and the issue body shall contain a link to the beta tag.
-11. The *Acceptance Tester* performs the acceptance test and should discuss the result with the *Owner*. The The *Acceptance Tester* provides the pass/fail result to the *Repository Maintainer* within the issue and then closes the issue.
-12. If the acceptance test result was failed, the *Developer* must fix the problems within the `release-*` branch and steps 9..12 must be repeated.
+8. If the repo references submodules: All referenced submodules shall be released (last commit tagged with release tag at master branch) before creating a (beta-)release of the parent repo.
+9. When a hotfix will be merged into a  `release-*` branch, the *Repository Maintainer* must decide if the *Tester* has to perform an additional test on the `release-*` branch or if an already performed hotfix specific test is sufficient.
+10. The *Repository Maintainer* tags the latest commit of the `release-*` branch with a beta tag.
+   The beta tag has the same layout as the release tag of the next release, plus the suffix `_b<1..9>`, example: `13MD05-90_02_04_b1`
+11. The *Repository Maintainer* informs the *Owner* that a new release is prepared for the acceptance test. This shall be done with a new issue, assigned to the  *Owner* (and optional to the *Acceptance Tester*, if he is known). The issue title shall include the beta tag name and the issue body shall contain a link to the beta tag.
+12. The *Acceptance Tester* performs the acceptance test and should discuss the result with the *Owner*. The *Acceptance Tester* provides the pass/fail result to the *Repository Maintainer* within the issue and then closes the issue.
+13. If the acceptance test result was failed, the *Developer* must fix the problems within the `release-*` branch and steps 9..12 must be repeated.
       If the acceptance test result was pass, the *Repository Maintainer* has to merge `release-*`->`master`->`development`.
-13. The *Repository Maintainer* tags the latest commit of the `master` branch with a release tag and provides usually a release package (compressed archive), that is downloadable via the SCM web UI.
+14. The *Repository Maintainer* tags the latest commit of the `master` branch with a release tag and provides usually a release package (compressed archive), that is downloadable via the SCM web UI.
 
 
 ## Workflow D - Collaboration projects
@@ -654,24 +1136,24 @@ The focus in the following diagram is at the different repositories instead of t
 
 ### When to use?
 
-For projects that are initiated from MEN and are open for non MEN developers (e.g. customers) to contribute to the project.
+For projects that are initiated from *duagon Germany* and are open for third-party developers (e.g. customers) to contribute to the project.
 
 ### Roles
 
-| Role        | Person    | Note                                                         |
-| ----------- | --------- | ------------------------------------------------------------ |
-| Owner       | MEN_A     | The Owner is always a MEN employee.                          |
-| Maintainer  | MEN_A     | The Maintainer is always a MEN employee. Repository specific Maintainers could be named. |
-| Developer   | MEN_A/B   | MEN developer                                                |
-| Contributor | C_A/B     | Outside developer                                            |
-| Tester      | MEN_C/D   | A Tester should not be a developer of the same repository.   |
-| Reviewer    | MEN_A/B/C | Developers may mutually review their feature branches and may participate in the code review before a release. |
+| Role        | Person       | Note                                                         |
+| ----------- | ------------ | ------------------------------------------------------------ |
+| Owner       | duagon_A     | The Owner is always a duagon employee.                       |
+| Maintainer  | duagon_A     | The Maintainer is always a duagon employee. Repository specific Maintainers could be named. |
+| Developer   | duagon_A/B   | duagon developer                                             |
+| Contributor | C_A/B        | Outside developer                                            |
+| Tester      | duagon_C/D   | A Tester should not be a developer of the same repository.   |
+| Reviewer    | duagon_A/B/C | Developers may mutually review their feature branches and may participate in the code review before a release. |
 
 *Note: C_X stands for a collaborating person (e.g. customer).*
 
 ### Workflow Description
 
-We distinguish between MEN developer (*Developer*) and outside developer (*Contributor*).
+We distinguish between duagon developer (*Developer*) and outside developer (*Contributor*).
 
 Because `origin` of the *Developer's* local repo (cloned from the original repo) points to the original repo but `origin` of the *Contributor's* local repo (cloned from the forked repo) points to the forked repo, we use in this paragraph the terms `Original` (for the original repo) and `Fork` (for the forked repo).
 
@@ -739,13 +1221,13 @@ README.md files for <IP core/top level>_src shall contain:
 README.md files for <IP core/top level>_tb shall contain:
 - the general description of the test bench and simulation scripts
 - special script settings
-- how test cases can be run or rerun
+- how test cases can be run or re-run
 - how test cases or test settings can be added
 
 README.md files for <IP core/top level>_hw shall contain:
 - which operating system was used for testing
 - how (if at all) the operating system has to be configured for special needs
-- how tests can be run or rerun
+- how tests can be run or re-run
 - description of test scripts and how special test settings can be applied
 
 ## Changelog
@@ -810,8 +1292,7 @@ It contains:
 - The hashes and tags of all Git submodules used.
 - A build log (containing the build date and the output of all build tools involved).
 - Additional logs (e.g. automated test results, code generator logs, static code analysis logs etc.).
-  There is a perl script that can assist in this task stored in Git:  
-  http://men-swdev1.intra.men.de:7990/projects/MEN/repos/sw_release_maker/browse (BitBucket)
+  There is a perl script at swdev-git1 that can assist in this task.  (search for *sw_release _maker*).
 
 **Why keep a release log?**
 
@@ -837,10 +1318,9 @@ The release log is a plain .txt file, UTF-8 encoded.
 ## User Documentation
 **Optionally** included in a release.
 
-For automated generation of user documentation, MEN uses doxygen. See: www.doxygen.org
+For automated generation of user documentation, we use doxygen. See: www.doxygen.org
 
-There is a doxygen style template for MEN stored at this location:
-http://men-swdev1.intra.men.de:7990/projects/MEN/repos/doxygen_template/browse (BitBucket)
+There is a doxygen style template stored at swdev-git1 (search for *doxygen_template*).
 
 ## Checksums
 **Optionally** included in a release. Mainly relevant for safety developments.
@@ -853,29 +1333,42 @@ Especially for safety related products, it is important to check the consistency
 
 **Checksums format**
 
-Depends on the checksums being used.
-MEN uses SHA256 checksums, as they are hard to fake.
+Depends on the checksums being used.  
+We use MD5 and SHA256 checksums.
 
-There is a perl script that can assist in this task stored in Git:
-http://men-swdev1.intra.men.de:7990/projects/men/repos/sha256_scripts/browse (BitBucket)
+For SHA256 checksums there are perl scripts that can assist in this task stored at swdev-git1 (search for *sha256_scripts*). 
+The scripts generate/parse a *sha256.txt* file that contains a list of files with their SHA256 checksum.
 
 ## Tagging
 A [tag](#git-tags) shall be created for every release.
 
-## MEN Webpage Release Process
-TBD How to get the product to the web page?
-
 # Appendix
-## MEN File Header Templates
-The line length of the file header shall be 80 characters. For the specific language the file header described in the following subsections shall be used. As Git does not automatically add the revision number and the commit message to each file the section “history” is omitted now.
-To compensate for this issue the developer shall write meaningful commit messages so that all changes can be clearly identified when reviewing the commit messages.
+## File Header Templates
 
-### C / C++
-[header.c](resources/header.c)
+Note: The C/Perl/Tcl/VHDL file header templates have been moved to https://swdev-git1.dev.men.de/project/general/templates.
 
-### Perl
-[header.pl](resources/header.pl)
-### TCL / DO
-[header.tcl](resources/header.tcl)
-### VHDL
-[header.vhdl](resources/header.vhdl)
+## Table of keys for GitLab Group Names (EOL)
+
+The following table specifies the key, used in the past for SW article subgroup names according  the convention  `<KEY><ARTICLE-NUMBER>` (e.g. IP16Z037-01):
+
+| SW Product                                       | Key  | Article Number |
+| :----------------------------------------------- | ---- | :------------- |
+|IC - Top Level Design (e.g.  onboard FPGA)        | IC   | 16*            |
+|IC - IP Core (e.g. GPIO or UART)                  | IP   | 16*            |
+|IC - Test Test Bench/Simulation/Tool              | TB   | 16*            |
+|Linux BSP                                         | L    | 10XXXX-9X      |
+|Linux Driver                                      | L    | 13XXXX-9X      |
+|MDIS Driver, ... - OS Independent                 | M    | 13XXXX-06/-07  |
+|MDIS Driver, ... - OS Specific                    | M    | 13XXXX-XX      |
+|VxWorks BSP                                       | V    | 10XXXX-6X      |
+|VxWorks Driver                                    | V    | 13XXXX-6X      |
+|Windows BSP                                       | W    | 10XXXX-7X      |
+|Windows Driver or InstallSet                      | W    | 13XXXX-7X      |
+|QNX BSP                                           | Q    | 10XXXX-4X      |
+|QNX Driver                                        | Q    | 13XXXX-4X      |
+|Integrity BSP                                     | INT  | 10XXXX-2X      |
+|Integrity Driver                                  | INT  | 13XXXX-2X      |
+|Firmware (e.g. BIOS, U-boot)                      | F    | 14XXXX         |
+|Board/System SW                                   | B    | \<HW-article\> |
+|PT - Test software and tools (No disc images!)    | PT   | *              |
+
